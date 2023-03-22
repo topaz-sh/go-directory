@@ -6,18 +6,28 @@ package main
 import (
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path"
 	"path/filepath"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/aserto-dev/clui"
+	dse "github.com/aserto-dev/go-directory/aserto/directory/exporter/v2"
+	dsi "github.com/aserto-dev/go-directory/aserto/directory/importer/v2"
+	dsr "github.com/aserto-dev/go-directory/aserto/directory/reader/v2"
+	dsw "github.com/aserto-dev/go-directory/aserto/directory/writer/v2"
 	"github.com/aserto-dev/mage-loot/buf"
 	"github.com/aserto-dev/mage-loot/deps"
 	"github.com/aserto-dev/mage-loot/fsutil"
 	"github.com/aserto-dev/mage-loot/testutil"
 	"github.com/magefile/mage/mg"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 )
 
 var (
@@ -259,4 +269,54 @@ func getLocalTag() (string, error) {
 		return "", err
 	}
 	return out, nil
+}
+
+type TestServer struct {
+	dsr.UnimplementedReaderServer
+	dsw.UnimplementedWriterServer
+	dsi.UnimplementedImporterServer
+	dse.UnimplementedExporterServer
+}
+
+const (
+	connectionTimeout time.Duration = 5 * time.Second
+	host              string        = "localhost"
+	port              int           = 8292
+)
+
+func Run() error {
+
+	opts := []grpc.ServerOption{grpc.ConnectionTimeout(connectionTimeout)}
+	s := grpc.NewServer(opts...)
+
+	server := TestServer{}
+	dsr.RegisterReaderServer(s, server)
+	dsw.RegisterWriterServer(s, server)
+	dse.RegisterExporterServer(s, server)
+	dsi.RegisterImporterServer(s, server)
+
+	reflection.Register(s)
+
+	lis, err := net.Listen("tcp", fmt.Sprintf("%s:%d", host, port))
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("listening on %s:%d\n", host, port)
+	fmt.Println("press Ctrl+C to stop listening")
+
+	c := make(chan os.Signal)
+	signal.Notify(c, os.Interrupt, syscall.SIGTERM)
+
+	go func() {
+		<-c
+		fmt.Println("\rterminating...")
+		s.Stop()
+	}()
+
+	if err := s.Serve(lis); err != nil {
+		return err
+	}
+
+	return nil
 }

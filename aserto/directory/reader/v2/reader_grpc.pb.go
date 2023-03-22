@@ -22,13 +22,10 @@ const _ = grpc.SupportPackageIsVersion7
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ReaderClient interface {
-	// object type metadata methods
+	GetManifest(ctx context.Context, in *GetManifestRequest, opts ...grpc.CallOption) (*GetManifestResponse, error)
 	GetObjectTypes(ctx context.Context, in *GetObjectTypesRequest, opts ...grpc.CallOption) (*GetObjectTypesResponse, error)
-	// object methods
 	GetObjects(ctx context.Context, in *GetObjectsRequest, opts ...grpc.CallOption) (*GetObjectsResponse, error)
-	// relation methods
 	GetRelations(ctx context.Context, in *GetRelationsRequest, opts ...grpc.CallOption) (*GetRelationsResponse, error)
-	// check methods
 	Check(ctx context.Context, in *CheckRequest, opts ...grpc.CallOption) (*CheckResponse, error)
 }
 
@@ -38,6 +35,15 @@ type readerClient struct {
 
 func NewReaderClient(cc grpc.ClientConnInterface) ReaderClient {
 	return &readerClient{cc}
+}
+
+func (c *readerClient) GetManifest(ctx context.Context, in *GetManifestRequest, opts ...grpc.CallOption) (*GetManifestResponse, error) {
+	out := new(GetManifestResponse)
+	err := c.cc.Invoke(ctx, "/aserto.directory.reader.v2.Reader/GetManifest", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *readerClient) GetObjectTypes(ctx context.Context, in *GetObjectTypesRequest, opts ...grpc.CallOption) (*GetObjectTypesResponse, error) {
@@ -80,13 +86,10 @@ func (c *readerClient) Check(ctx context.Context, in *CheckRequest, opts ...grpc
 // All implementations should embed UnimplementedReaderServer
 // for forward compatibility
 type ReaderServer interface {
-	// object type metadata methods
+	GetManifest(context.Context, *GetManifestRequest) (*GetManifestResponse, error)
 	GetObjectTypes(context.Context, *GetObjectTypesRequest) (*GetObjectTypesResponse, error)
-	// object methods
 	GetObjects(context.Context, *GetObjectsRequest) (*GetObjectsResponse, error)
-	// relation methods
 	GetRelations(context.Context, *GetRelationsRequest) (*GetRelationsResponse, error)
-	// check methods
 	Check(context.Context, *CheckRequest) (*CheckResponse, error)
 }
 
@@ -94,6 +97,9 @@ type ReaderServer interface {
 type UnimplementedReaderServer struct {
 }
 
+func (UnimplementedReaderServer) GetManifest(context.Context, *GetManifestRequest) (*GetManifestResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetManifest not implemented")
+}
 func (UnimplementedReaderServer) GetObjectTypes(context.Context, *GetObjectTypesRequest) (*GetObjectTypesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetObjectTypes not implemented")
 }
@@ -116,6 +122,24 @@ type UnsafeReaderServer interface {
 
 func RegisterReaderServer(s grpc.ServiceRegistrar, srv ReaderServer) {
 	s.RegisterService(&Reader_ServiceDesc, srv)
+}
+
+func _Reader_GetManifest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetManifestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ReaderServer).GetManifest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/aserto.directory.reader.v2.Reader/GetManifest",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ReaderServer).GetManifest(ctx, req.(*GetManifestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Reader_GetObjectTypes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -197,6 +221,10 @@ var Reader_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "aserto.directory.reader.v2.Reader",
 	HandlerType: (*ReaderServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetManifest",
+			Handler:    _Reader_GetManifest_Handler,
+		},
 		{
 			MethodName: "GetObjectTypes",
 			Handler:    _Reader_GetObjectTypes_Handler,
