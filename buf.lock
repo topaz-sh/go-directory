@@ -6,6 +6,10 @@ deps:
     repository: aserto
     commit: 0a17427de72846b9b4ee5964e5ed4d91
   - remote: buf.build
+    owner: envoyproxy
+    repository: protoc-gen-validate
+    commit: 6607b10f00ed4a3d98f906807131c44a
+  - remote: buf.build
     owner: googleapis
     repository: googleapis
     commit: 8d7204855ec14631a499bd7393ce1970
