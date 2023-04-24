@@ -101,47 +101,6 @@ func (m *ImportRequest) validate(all bool) error {
 			}
 		}
 
-	case *ImportRequest_ObjectType:
-		if v == nil {
-			err := ImportRequestValidationError{
-				field:  "Msg",
-				reason: "oneof value cannot be a typed-nil",
-			}
-			if !all {
-				return err
-			}
-			errors = append(errors, err)
-		}
-
-		if all {
-			switch v := interface{}(m.GetObjectType()).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, ImportRequestValidationError{
-						field:  "ObjectType",
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, ImportRequestValidationError{
-						field:  "ObjectType",
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(m.GetObjectType()).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return ImportRequestValidationError{
-					field:  "ObjectType",
-					reason: "embedded message failed validation",
-					cause:  err,
-				}
-			}
-		}
-
 	case *ImportRequest_Object:
 		if v == nil {
 			err := ImportRequestValidationError{
@@ -351,35 +310,6 @@ func (m *ImportResponse) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return ImportResponseValidationError{
 				field:  "Manifest",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetObjectType()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, ImportResponseValidationError{
-					field:  "ObjectType",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, ImportResponseValidationError{
-					field:  "ObjectType",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetObjectType()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return ImportResponseValidationError{
-				field:  "ObjectType",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}

@@ -189,6 +189,47 @@ func (m *ExportResponse) validate(all bool) error {
 	var errors []error
 
 	switch v := m.Msg.(type) {
+	case *ExportResponse_Manifest:
+		if v == nil {
+			err := ExportResponseValidationError{
+				field:  "Msg",
+				reason: "oneof value cannot be a typed-nil",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+		if all {
+			switch v := interface{}(m.GetManifest()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ExportResponseValidationError{
+						field:  "Manifest",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ExportResponseValidationError{
+						field:  "Manifest",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetManifest()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ExportResponseValidationError{
+					field:  "Manifest",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
 	case *ExportResponse_Object:
 		if v == nil {
 			err := ExportResponseValidationError{
@@ -224,47 +265,6 @@ func (m *ExportResponse) validate(all bool) error {
 			if err := v.Validate(); err != nil {
 				return ExportResponseValidationError{
 					field:  "Object",
-					reason: "embedded message failed validation",
-					cause:  err,
-				}
-			}
-		}
-
-	case *ExportResponse_ObjectType:
-		if v == nil {
-			err := ExportResponseValidationError{
-				field:  "Msg",
-				reason: "oneof value cannot be a typed-nil",
-			}
-			if !all {
-				return err
-			}
-			errors = append(errors, err)
-		}
-
-		if all {
-			switch v := interface{}(m.GetObjectType()).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, ExportResponseValidationError{
-						field:  "ObjectType",
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, ExportResponseValidationError{
-						field:  "ObjectType",
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(m.GetObjectType()).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return ExportResponseValidationError{
-					field:  "ObjectType",
 					reason: "embedded message failed validation",
 					cause:  err,
 				}

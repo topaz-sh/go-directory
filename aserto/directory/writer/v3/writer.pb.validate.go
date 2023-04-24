@@ -319,33 +319,26 @@ func (m *DeleteManifestRequest) validate(all bool) error {
 
 	var errors []error
 
-	if all {
-		switch v := interface{}(m.GetManifest()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, DeleteManifestRequestValidationError{
-					field:  "Manifest",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, DeleteManifestRequestValidationError{
-					field:  "Manifest",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
+	if len(m.GetName()) > 64 {
+		err := DeleteManifestRequestValidationError{
+			field:  "Name",
+			reason: "value length must be at most 64 bytes",
 		}
-	} else if v, ok := interface{}(m.GetManifest()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return DeleteManifestRequestValidationError{
-				field:  "Manifest",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
+		if !all {
+			return err
 		}
+		errors = append(errors, err)
+	}
+
+	if !_DeleteManifestRequest_Name_Pattern.MatchString(m.GetName()) {
+		err := DeleteManifestRequestValidationError{
+			field:  "Name",
+			reason: "value does not match regex pattern \"^[a-z][a-z0-9_]{1,62}[a-z0-9]$\"",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
 	}
 
 	if len(errors) > 0 {
@@ -427,6 +420,8 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = DeleteManifestRequestValidationError{}
+
+var _DeleteManifestRequest_Name_Pattern = regexp.MustCompile("^[a-z][a-z0-9_]{1,62}[a-z0-9]$")
 
 // Validate checks the field values on DeleteManifestResponse with the rules
 // defined in the proto definition for this message. If any rules are
@@ -558,578 +553,6 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = DeleteManifestResponseValidationError{}
-
-// Validate checks the field values on SetObjectTypeRequest with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *SetObjectTypeRequest) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on SetObjectTypeRequest with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// SetObjectTypeRequestMultiError, or nil if none found.
-func (m *SetObjectTypeRequest) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *SetObjectTypeRequest) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	if len(m.GetManifest()) > 64 {
-		err := SetObjectTypeRequestValidationError{
-			field:  "Manifest",
-			reason: "value length must be at most 64 bytes",
-		}
-		if !all {
-			return err
-		}
-		errors = append(errors, err)
-	}
-
-	if !_SetObjectTypeRequest_Manifest_Pattern.MatchString(m.GetManifest()) {
-		err := SetObjectTypeRequestValidationError{
-			field:  "Manifest",
-			reason: "value does not match regex pattern \"^[a-z][a-z0-9_]{1,62}[a-z0-9]$\"",
-		}
-		if !all {
-			return err
-		}
-		errors = append(errors, err)
-	}
-
-	if all {
-		switch v := interface{}(m.GetObjectType()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, SetObjectTypeRequestValidationError{
-					field:  "ObjectType",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, SetObjectTypeRequestValidationError{
-					field:  "ObjectType",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetObjectType()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return SetObjectTypeRequestValidationError{
-				field:  "ObjectType",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if len(errors) > 0 {
-		return SetObjectTypeRequestMultiError(errors)
-	}
-
-	return nil
-}
-
-// SetObjectTypeRequestMultiError is an error wrapping multiple validation
-// errors returned by SetObjectTypeRequest.ValidateAll() if the designated
-// constraints aren't met.
-type SetObjectTypeRequestMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m SetObjectTypeRequestMultiError) Error() string {
-	var msgs []string
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m SetObjectTypeRequestMultiError) AllErrors() []error { return m }
-
-// SetObjectTypeRequestValidationError is the validation error returned by
-// SetObjectTypeRequest.Validate if the designated constraints aren't met.
-type SetObjectTypeRequestValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e SetObjectTypeRequestValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e SetObjectTypeRequestValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e SetObjectTypeRequestValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e SetObjectTypeRequestValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e SetObjectTypeRequestValidationError) ErrorName() string {
-	return "SetObjectTypeRequestValidationError"
-}
-
-// Error satisfies the builtin error interface
-func (e SetObjectTypeRequestValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sSetObjectTypeRequest.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = SetObjectTypeRequestValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = SetObjectTypeRequestValidationError{}
-
-var _SetObjectTypeRequest_Manifest_Pattern = regexp.MustCompile("^[a-z][a-z0-9_]{1,62}[a-z0-9]$")
-
-// Validate checks the field values on SetObjectTypeResponse with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *SetObjectTypeResponse) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on SetObjectTypeResponse with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// SetObjectTypeResponseMultiError, or nil if none found.
-func (m *SetObjectTypeResponse) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *SetObjectTypeResponse) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	if all {
-		switch v := interface{}(m.GetResult()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, SetObjectTypeResponseValidationError{
-					field:  "Result",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, SetObjectTypeResponseValidationError{
-					field:  "Result",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetResult()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return SetObjectTypeResponseValidationError{
-				field:  "Result",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if len(errors) > 0 {
-		return SetObjectTypeResponseMultiError(errors)
-	}
-
-	return nil
-}
-
-// SetObjectTypeResponseMultiError is an error wrapping multiple validation
-// errors returned by SetObjectTypeResponse.ValidateAll() if the designated
-// constraints aren't met.
-type SetObjectTypeResponseMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m SetObjectTypeResponseMultiError) Error() string {
-	var msgs []string
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m SetObjectTypeResponseMultiError) AllErrors() []error { return m }
-
-// SetObjectTypeResponseValidationError is the validation error returned by
-// SetObjectTypeResponse.Validate if the designated constraints aren't met.
-type SetObjectTypeResponseValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e SetObjectTypeResponseValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e SetObjectTypeResponseValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e SetObjectTypeResponseValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e SetObjectTypeResponseValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e SetObjectTypeResponseValidationError) ErrorName() string {
-	return "SetObjectTypeResponseValidationError"
-}
-
-// Error satisfies the builtin error interface
-func (e SetObjectTypeResponseValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sSetObjectTypeResponse.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = SetObjectTypeResponseValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = SetObjectTypeResponseValidationError{}
-
-// Validate checks the field values on DeleteObjectTypeRequest with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *DeleteObjectTypeRequest) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on DeleteObjectTypeRequest with the
-// rules defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// DeleteObjectTypeRequestMultiError, or nil if none found.
-func (m *DeleteObjectTypeRequest) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *DeleteObjectTypeRequest) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	if len(m.GetManifest()) > 64 {
-		err := DeleteObjectTypeRequestValidationError{
-			field:  "Manifest",
-			reason: "value length must be at most 64 bytes",
-		}
-		if !all {
-			return err
-		}
-		errors = append(errors, err)
-	}
-
-	if !_DeleteObjectTypeRequest_Manifest_Pattern.MatchString(m.GetManifest()) {
-		err := DeleteObjectTypeRequestValidationError{
-			field:  "Manifest",
-			reason: "value does not match regex pattern \"^[a-z][a-z0-9_]{1,62}[a-z0-9]$\"",
-		}
-		if !all {
-			return err
-		}
-		errors = append(errors, err)
-	}
-
-	if all {
-		switch v := interface{}(m.GetObjectType()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, DeleteObjectTypeRequestValidationError{
-					field:  "ObjectType",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, DeleteObjectTypeRequestValidationError{
-					field:  "ObjectType",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetObjectType()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return DeleteObjectTypeRequestValidationError{
-				field:  "ObjectType",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if len(errors) > 0 {
-		return DeleteObjectTypeRequestMultiError(errors)
-	}
-
-	return nil
-}
-
-// DeleteObjectTypeRequestMultiError is an error wrapping multiple validation
-// errors returned by DeleteObjectTypeRequest.ValidateAll() if the designated
-// constraints aren't met.
-type DeleteObjectTypeRequestMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m DeleteObjectTypeRequestMultiError) Error() string {
-	var msgs []string
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m DeleteObjectTypeRequestMultiError) AllErrors() []error { return m }
-
-// DeleteObjectTypeRequestValidationError is the validation error returned by
-// DeleteObjectTypeRequest.Validate if the designated constraints aren't met.
-type DeleteObjectTypeRequestValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e DeleteObjectTypeRequestValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e DeleteObjectTypeRequestValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e DeleteObjectTypeRequestValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e DeleteObjectTypeRequestValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e DeleteObjectTypeRequestValidationError) ErrorName() string {
-	return "DeleteObjectTypeRequestValidationError"
-}
-
-// Error satisfies the builtin error interface
-func (e DeleteObjectTypeRequestValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sDeleteObjectTypeRequest.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = DeleteObjectTypeRequestValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = DeleteObjectTypeRequestValidationError{}
-
-var _DeleteObjectTypeRequest_Manifest_Pattern = regexp.MustCompile("^[a-z][a-z0-9_]{1,62}[a-z0-9]$")
-
-// Validate checks the field values on DeleteObjectTypeResponse with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *DeleteObjectTypeResponse) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on DeleteObjectTypeResponse with the
-// rules defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// DeleteObjectTypeResponseMultiError, or nil if none found.
-func (m *DeleteObjectTypeResponse) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *DeleteObjectTypeResponse) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	if all {
-		switch v := interface{}(m.GetResult()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, DeleteObjectTypeResponseValidationError{
-					field:  "Result",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, DeleteObjectTypeResponseValidationError{
-					field:  "Result",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetResult()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return DeleteObjectTypeResponseValidationError{
-				field:  "Result",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if len(errors) > 0 {
-		return DeleteObjectTypeResponseMultiError(errors)
-	}
-
-	return nil
-}
-
-// DeleteObjectTypeResponseMultiError is an error wrapping multiple validation
-// errors returned by DeleteObjectTypeResponse.ValidateAll() if the designated
-// constraints aren't met.
-type DeleteObjectTypeResponseMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m DeleteObjectTypeResponseMultiError) Error() string {
-	var msgs []string
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m DeleteObjectTypeResponseMultiError) AllErrors() []error { return m }
-
-// DeleteObjectTypeResponseValidationError is the validation error returned by
-// DeleteObjectTypeResponse.Validate if the designated constraints aren't met.
-type DeleteObjectTypeResponseValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e DeleteObjectTypeResponseValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e DeleteObjectTypeResponseValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e DeleteObjectTypeResponseValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e DeleteObjectTypeResponseValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e DeleteObjectTypeResponseValidationError) ErrorName() string {
-	return "DeleteObjectTypeResponseValidationError"
-}
-
-// Error satisfies the builtin error interface
-func (e DeleteObjectTypeResponseValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sDeleteObjectTypeResponse.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = DeleteObjectTypeResponseValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = DeleteObjectTypeResponseValidationError{}
 
 // Validate checks the field values on SetObjectRequest with the rules defined
 // in the proto definition for this message. If any rules are violated, the
@@ -1413,33 +836,37 @@ func (m *DeleteObjectRequest) validate(all bool) error {
 
 	var errors []error
 
-	if all {
-		switch v := interface{}(m.GetObject()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, DeleteObjectRequestValidationError{
-					field:  "Object",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, DeleteObjectRequestValidationError{
-					field:  "Object",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
+	if len(m.GetType()) > 64 {
+		err := DeleteObjectRequestValidationError{
+			field:  "Type",
+			reason: "value length must be at most 64 bytes",
 		}
-	} else if v, ok := interface{}(m.GetObject()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return DeleteObjectRequestValidationError{
-				field:  "Object",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
+		if !all {
+			return err
 		}
+		errors = append(errors, err)
+	}
+
+	if !_DeleteObjectRequest_Type_Pattern.MatchString(m.GetType()) {
+		err := DeleteObjectRequestValidationError{
+			field:  "Type",
+			reason: "value does not match regex pattern \"^[a-z][a-z0-9_]{1,62}[a-z0-9]$\"",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if len(m.GetId()) > 128 {
+		err := DeleteObjectRequestValidationError{
+			field:  "Id",
+			reason: "value length must be at most 128 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
 	}
 
 	if len(errors) > 0 {
@@ -1521,6 +948,8 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = DeleteObjectRequestValidationError{}
+
+var _DeleteObjectRequest_Type_Pattern = regexp.MustCompile("^[a-z][a-z0-9_]{1,62}[a-z0-9]$")
 
 // Validate checks the field values on DeleteObjectResponse with the rules
 // defined in the proto definition for this message. If any rules are

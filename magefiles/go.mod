@@ -4,7 +4,7 @@ go 1.19
 
 require (
 	github.com/aserto-dev/clui v0.8.1
-	github.com/aserto-dev/mage-loot v0.8.13
+	github.com/aserto-dev/mage-loot v0.8.14
 	github.com/magefile/mage v1.14.0
 )
 

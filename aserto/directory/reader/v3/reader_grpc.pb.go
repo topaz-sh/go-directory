@@ -19,14 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	Reader_GetManifest_FullMethodName    = "/aserto.directory.reader.v3.Reader/GetManifest"
-	Reader_GetObjectType_FullMethodName  = "/aserto.directory.reader.v3.Reader/GetObjectType"
-	Reader_GetObjectTypes_FullMethodName = "/aserto.directory.reader.v3.Reader/GetObjectTypes"
-	Reader_GetObject_FullMethodName      = "/aserto.directory.reader.v3.Reader/GetObject"
-	Reader_GetObjects_FullMethodName     = "/aserto.directory.reader.v3.Reader/GetObjects"
-	Reader_GetRelation_FullMethodName    = "/aserto.directory.reader.v3.Reader/GetRelation"
-	Reader_GetRelations_FullMethodName   = "/aserto.directory.reader.v3.Reader/GetRelations"
-	Reader_Check_FullMethodName          = "/aserto.directory.reader.v3.Reader/Check"
+	Reader_GetManifest_FullMethodName  = "/aserto.directory.reader.v3.Reader/GetManifest"
+	Reader_GetObject_FullMethodName    = "/aserto.directory.reader.v3.Reader/GetObject"
+	Reader_GetObjects_FullMethodName   = "/aserto.directory.reader.v3.Reader/GetObjects"
+	Reader_GetRelation_FullMethodName  = "/aserto.directory.reader.v3.Reader/GetRelation"
+	Reader_GetRelations_FullMethodName = "/aserto.directory.reader.v3.Reader/GetRelations"
+	Reader_Check_FullMethodName        = "/aserto.directory.reader.v3.Reader/Check"
 )
 
 // ReaderClient is the client API for Reader service.
@@ -34,8 +32,6 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ReaderClient interface {
 	GetManifest(ctx context.Context, in *GetManifestRequest, opts ...grpc.CallOption) (*GetManifestResponse, error)
-	GetObjectType(ctx context.Context, in *GetObjectTypeRequest, opts ...grpc.CallOption) (*GetObjectTypeResponse, error)
-	GetObjectTypes(ctx context.Context, in *GetObjectTypesRequest, opts ...grpc.CallOption) (*GetObjectTypesResponse, error)
 	GetObject(ctx context.Context, in *GetObjectRequest, opts ...grpc.CallOption) (*GetObjectResponse, error)
 	GetObjects(ctx context.Context, in *GetObjectsRequest, opts ...grpc.CallOption) (*GetObjectsResponse, error)
 	GetRelation(ctx context.Context, in *GetRelationRequest, opts ...grpc.CallOption) (*GetRelationResponse, error)
@@ -54,24 +50,6 @@ func NewReaderClient(cc grpc.ClientConnInterface) ReaderClient {
 func (c *readerClient) GetManifest(ctx context.Context, in *GetManifestRequest, opts ...grpc.CallOption) (*GetManifestResponse, error) {
 	out := new(GetManifestResponse)
 	err := c.cc.Invoke(ctx, Reader_GetManifest_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *readerClient) GetObjectType(ctx context.Context, in *GetObjectTypeRequest, opts ...grpc.CallOption) (*GetObjectTypeResponse, error) {
-	out := new(GetObjectTypeResponse)
-	err := c.cc.Invoke(ctx, Reader_GetObjectType_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *readerClient) GetObjectTypes(ctx context.Context, in *GetObjectTypesRequest, opts ...grpc.CallOption) (*GetObjectTypesResponse, error) {
-	out := new(GetObjectTypesResponse)
-	err := c.cc.Invoke(ctx, Reader_GetObjectTypes_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -128,8 +106,6 @@ func (c *readerClient) Check(ctx context.Context, in *CheckRequest, opts ...grpc
 // for forward compatibility
 type ReaderServer interface {
 	GetManifest(context.Context, *GetManifestRequest) (*GetManifestResponse, error)
-	GetObjectType(context.Context, *GetObjectTypeRequest) (*GetObjectTypeResponse, error)
-	GetObjectTypes(context.Context, *GetObjectTypesRequest) (*GetObjectTypesResponse, error)
 	GetObject(context.Context, *GetObjectRequest) (*GetObjectResponse, error)
 	GetObjects(context.Context, *GetObjectsRequest) (*GetObjectsResponse, error)
 	GetRelation(context.Context, *GetRelationRequest) (*GetRelationResponse, error)
@@ -143,12 +119,6 @@ type UnimplementedReaderServer struct {
 
 func (UnimplementedReaderServer) GetManifest(context.Context, *GetManifestRequest) (*GetManifestResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetManifest not implemented")
-}
-func (UnimplementedReaderServer) GetObjectType(context.Context, *GetObjectTypeRequest) (*GetObjectTypeResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetObjectType not implemented")
-}
-func (UnimplementedReaderServer) GetObjectTypes(context.Context, *GetObjectTypesRequest) (*GetObjectTypesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetObjectTypes not implemented")
 }
 func (UnimplementedReaderServer) GetObject(context.Context, *GetObjectRequest) (*GetObjectResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetObject not implemented")
@@ -191,42 +161,6 @@ func _Reader_GetManifest_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ReaderServer).GetManifest(ctx, req.(*GetManifestRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Reader_GetObjectType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetObjectTypeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ReaderServer).GetObjectType(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Reader_GetObjectType_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ReaderServer).GetObjectType(ctx, req.(*GetObjectTypeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Reader_GetObjectTypes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetObjectTypesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ReaderServer).GetObjectTypes(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Reader_GetObjectTypes_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ReaderServer).GetObjectTypes(ctx, req.(*GetObjectTypesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -331,14 +265,6 @@ var Reader_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetManifest",
 			Handler:    _Reader_GetManifest_Handler,
-		},
-		{
-			MethodName: "GetObjectType",
-			Handler:    _Reader_GetObjectType_Handler,
-		},
-		{
-			MethodName: "GetObjectTypes",
-			Handler:    _Reader_GetObjectTypes_Handler,
 		},
 		{
 			MethodName: "GetObject",

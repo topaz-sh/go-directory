@@ -19,14 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	Writer_SetManifest_FullMethodName      = "/aserto.directory.writer.v3.Writer/SetManifest"
-	Writer_DeleteManifest_FullMethodName   = "/aserto.directory.writer.v3.Writer/DeleteManifest"
-	Writer_SetObjectType_FullMethodName    = "/aserto.directory.writer.v3.Writer/SetObjectType"
-	Writer_DeleteObjectType_FullMethodName = "/aserto.directory.writer.v3.Writer/DeleteObjectType"
-	Writer_SetObject_FullMethodName        = "/aserto.directory.writer.v3.Writer/SetObject"
-	Writer_DeleteObject_FullMethodName     = "/aserto.directory.writer.v3.Writer/DeleteObject"
-	Writer_SetRelation_FullMethodName      = "/aserto.directory.writer.v3.Writer/SetRelation"
-	Writer_DeleteRelation_FullMethodName   = "/aserto.directory.writer.v3.Writer/DeleteRelation"
+	Writer_SetManifest_FullMethodName    = "/aserto.directory.writer.v3.Writer/SetManifest"
+	Writer_DeleteManifest_FullMethodName = "/aserto.directory.writer.v3.Writer/DeleteManifest"
+	Writer_SetObject_FullMethodName      = "/aserto.directory.writer.v3.Writer/SetObject"
+	Writer_DeleteObject_FullMethodName   = "/aserto.directory.writer.v3.Writer/DeleteObject"
+	Writer_SetRelation_FullMethodName    = "/aserto.directory.writer.v3.Writer/SetRelation"
+	Writer_DeleteRelation_FullMethodName = "/aserto.directory.writer.v3.Writer/DeleteRelation"
 )
 
 // WriterClient is the client API for Writer service.
@@ -36,9 +34,6 @@ type WriterClient interface {
 	// manifest methods
 	SetManifest(ctx context.Context, in *SetManifestRequest, opts ...grpc.CallOption) (*SetManifestResponse, error)
 	DeleteManifest(ctx context.Context, in *DeleteManifestRequest, opts ...grpc.CallOption) (*DeleteManifestResponse, error)
-	// object type methods
-	SetObjectType(ctx context.Context, in *SetObjectTypeRequest, opts ...grpc.CallOption) (*SetObjectTypeResponse, error)
-	DeleteObjectType(ctx context.Context, in *DeleteObjectTypeRequest, opts ...grpc.CallOption) (*DeleteObjectTypeResponse, error)
 	// object methods
 	SetObject(ctx context.Context, in *SetObjectRequest, opts ...grpc.CallOption) (*SetObjectResponse, error)
 	DeleteObject(ctx context.Context, in *DeleteObjectRequest, opts ...grpc.CallOption) (*DeleteObjectResponse, error)
@@ -67,24 +62,6 @@ func (c *writerClient) SetManifest(ctx context.Context, in *SetManifestRequest, 
 func (c *writerClient) DeleteManifest(ctx context.Context, in *DeleteManifestRequest, opts ...grpc.CallOption) (*DeleteManifestResponse, error) {
 	out := new(DeleteManifestResponse)
 	err := c.cc.Invoke(ctx, Writer_DeleteManifest_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *writerClient) SetObjectType(ctx context.Context, in *SetObjectTypeRequest, opts ...grpc.CallOption) (*SetObjectTypeResponse, error) {
-	out := new(SetObjectTypeResponse)
-	err := c.cc.Invoke(ctx, Writer_SetObjectType_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *writerClient) DeleteObjectType(ctx context.Context, in *DeleteObjectTypeRequest, opts ...grpc.CallOption) (*DeleteObjectTypeResponse, error) {
-	out := new(DeleteObjectTypeResponse)
-	err := c.cc.Invoke(ctx, Writer_DeleteObjectType_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -134,9 +111,6 @@ type WriterServer interface {
 	// manifest methods
 	SetManifest(context.Context, *SetManifestRequest) (*SetManifestResponse, error)
 	DeleteManifest(context.Context, *DeleteManifestRequest) (*DeleteManifestResponse, error)
-	// object type methods
-	SetObjectType(context.Context, *SetObjectTypeRequest) (*SetObjectTypeResponse, error)
-	DeleteObjectType(context.Context, *DeleteObjectTypeRequest) (*DeleteObjectTypeResponse, error)
 	// object methods
 	SetObject(context.Context, *SetObjectRequest) (*SetObjectResponse, error)
 	DeleteObject(context.Context, *DeleteObjectRequest) (*DeleteObjectResponse, error)
@@ -154,12 +128,6 @@ func (UnimplementedWriterServer) SetManifest(context.Context, *SetManifestReques
 }
 func (UnimplementedWriterServer) DeleteManifest(context.Context, *DeleteManifestRequest) (*DeleteManifestResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteManifest not implemented")
-}
-func (UnimplementedWriterServer) SetObjectType(context.Context, *SetObjectTypeRequest) (*SetObjectTypeResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetObjectType not implemented")
-}
-func (UnimplementedWriterServer) DeleteObjectType(context.Context, *DeleteObjectTypeRequest) (*DeleteObjectTypeResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method DeleteObjectType not implemented")
 }
 func (UnimplementedWriterServer) SetObject(context.Context, *SetObjectRequest) (*SetObjectResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetObject not implemented")
@@ -217,42 +185,6 @@ func _Writer_DeleteManifest_Handler(srv interface{}, ctx context.Context, dec fu
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(WriterServer).DeleteManifest(ctx, req.(*DeleteManifestRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Writer_SetObjectType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetObjectTypeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(WriterServer).SetObjectType(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Writer_SetObjectType_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(WriterServer).SetObjectType(ctx, req.(*SetObjectTypeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Writer_DeleteObjectType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteObjectTypeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(WriterServer).DeleteObjectType(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Writer_DeleteObjectType_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(WriterServer).DeleteObjectType(ctx, req.(*DeleteObjectTypeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -343,14 +275,6 @@ var Writer_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteManifest",
 			Handler:    _Writer_DeleteManifest_Handler,
-		},
-		{
-			MethodName: "SetObjectType",
-			Handler:    _Writer_SetObjectType_Handler,
-		},
-		{
-			MethodName: "DeleteObjectType",
-			Handler:    _Writer_DeleteObjectType_Handler,
 		},
 		{
 			MethodName: "SetObject",

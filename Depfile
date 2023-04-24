@@ -38,13 +38,16 @@ go:
     version: "v1.30.0"
   protoc-gen-go-grpc:
     importPath: google.golang.org/grpc/cmd/protoc-gen-go-grpc
-    version: "latest"
+    version: "v1.3.0"
   protoc-gen-grpc-gateway:
     importPath: "github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway"
-    version: "v2.15.1"
+    version: "v2.15.2"
   protoc-gen-doc:
     importPath: "github.com/pseudomuto/protoc-gen-doc/cmd/protoc-gen-doc"
     version: "v1.5.1"
-  # protoc-gen-validate:
-  #   importPath: "github.com/bufbuild/protoc-gen-validate"
-  #   version: "v0.6.1"
+  protoc-gen-validate:
+    importPath: "github.com/envoyproxy/protoc-gen-validate"
+    version: "v0.10.1"
+  protoc-gen-openapi:
+    importPath: "github.com/solo-io/protoc-gen-openapi"
+    version: "latest"

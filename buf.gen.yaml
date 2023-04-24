@@ -16,8 +16,17 @@ plugins:
       - paths=source_relative
       - logtostderr=true
       - generate_unbound_methods=true
+      - allow_delete_body=true
   - plugin: buf.build/bufbuild/validate-go
     out: .
     opt:
       - paths=source_relative
-
+  # - plugin: openapi
+  #   out: openapi
+  #   opt:
+  #     - per_file=true
+  #     - single_file=false
+  #     - use_ref=true
+  #     # - yaml=false
+  #     - include_description=true
+  #     - enum_as_int_or_string=false
